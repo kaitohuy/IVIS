@@ -8,11 +8,13 @@ Phần mềm trạm kiểm tra ngoại quan, đo lường và định vị sản
   - **Module 3 (Calibration & Pose):** Hiệu chuẩn bàn cờ (`cv2.calibrateCamera` -> `.npz`), khử méo ảnh (`undistort`) và quy đổi tọa độ tâm + góc xoay `(X_mm, Y_mm, Angle_deg)`.
   - **Module 4 (Deep Learning):** Hỗ trợ YOLOv8 xuất **ONNX Runtime** (chạy CPU độc lập, hỗ trợ chế độ `rule_based`, `dl_onnx`, hoặc `hybrid`).
 
-## Minh họa kết quả xử lý ảnh thực tế
+## Demo Thực tế (Dây chuyền 3D + Robot Pick & Place + Xử lý ảnh)
 
-| Sản phẩm Đạt (`OK`) | Sản phẩm Lỗi (`NG`) + Định vị Pose |
-| :---: | :---: |
-| ![OK Inspection](docs/images/demo_ok_result.jpg) | ![NG Inspection](docs/images/demo_ng_result.jpg) |
+![IVIS Live 3D Conveyor & Robot Demo](docs/images/ivis_live_demo.gif)
+
+| Giao diện HMI `.NET 10 WPF` | Sản phẩm Đạt (`OK`) | Sản phẩm Lỗi (`NG`) + Pose |
+| :---: | :---: | :---: |
+| ![IVIS HMI Live](docs/images/ivis_hmi_live.png) | ![OK Inspection](docs/images/demo_ok_result.jpg) | ![NG Inspection](docs/images/demo_ng_result.jpg) |
 
 ## Kiến trúc hệ thống
 

@@ -14,6 +14,10 @@ public partial class MainWindow : Window
             {
                 RobotSim3D.TriggerInspectionAnimation(status, xMm, yMm, angleDeg, origBmp);
             };
+            if (App.AutoStartDemo)
+            {
+                Loaded += (_, _) => vm.ToggleAutoRunCommand.Execute(null);
+            }
         }
     }
 

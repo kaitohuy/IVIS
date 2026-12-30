@@ -1,0 +1,29 @@
+{
+  "recipe_id": "pcb_inspection_v1",
+  "name": "Ki\u1EC3m tra m\u1EA1ch \u0111i\u1EC7n t\u1EED (PCB)",
+  "description": "Adaptive threshold recipe tuned for PCB solder/copper defects.",
+  "rule_params": {
+    "inspection_mode": "rule_based",
+    "blur_kernel": 3,
+    "use_clahe": true,
+    "clahe_clip": 2,
+    "threshold_mode": "adaptive",
+    "fixed_threshold": 127,
+    "invert_binary": true,
+    "morph_kernel": 3,
+    "min_defect_area": 80,
+    "max_defect_area": 50000,
+    "max_allowed_defects": 0,
+    "mm_per_pixel": 0.05,
+    "use_calibration": false,
+    "onnx_model_path": "",
+    "onnx_conf_threshold": 0.35,
+    "roi": {
+      "enabled": true,
+      "x_pct": 0.15,
+      "y_pct": 0.15,
+      "w_pct": 0.7,
+      "h_pct": 0.7
+    }
+  }
+}

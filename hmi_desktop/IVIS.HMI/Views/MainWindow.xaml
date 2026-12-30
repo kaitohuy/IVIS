@@ -1,0 +1,244 @@
+<Window x:Class="IVIS.HMI.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:IVIS.HMI.ViewModels"
+        xmlns:views="clr-namespace:IVIS.HMI.Views"
+        Title="IVIS - Trạm Kiểm Tra Ngoại Quan &amp; Định Vị Robot Công Nghiệp"
+        Height="860" Width="1400"
+        Background="#111827"
+        TextElement.Foreground="#E5E7EB"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+
+    <Window.Resources>
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="#111827" />
+            <Setter Property="Background" Value="#F3F4F6" />
+            <Setter Property="Padding" Value="6,4" />
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="#111827" />
+            <Setter Property="Background" Value="#FFFFFF" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header Bar -->
+        <Border Grid.Row="0" Background="#1F2937" CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <TextBlock Text="IVIS" FontSize="20" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,10,0"/>
+                    <TextBlock Text="Trạm Kiểm Tra Ngoại Quan &amp; Robot Gắp Đặt" FontSize="15" VerticalAlignment="Center" Foreground="#9CA3AF"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding EngineStatusText}" VerticalAlignment="Center" Margin="0,0,14,0" FontWeight="SemiBold" Foreground="#A7F3D0"/>
+                    <Button Content="Chọn thư mục ảnh" Command="{Binding BrowseFolderCommand}" Padding="10,6" Background="#2563EB" Foreground="White" BorderThickness="0" Margin="0,0,8,0"/>
+                    <Button Content="Kiểm tra 1 sản phẩm" Command="{Binding SingleTriggerCommand}" Padding="12,6" Background="#059669" Foreground="White" BorderThickness="0" Margin="0,0,8,0"/>
+                    <Button Content="{Binding AutoRunButtonText}" Command="{Binding ToggleAutoRunCommand}" Padding="12,6" Background="#D97706" Foreground="White" BorderThickness="0" Margin="0,0,8,0"/>
+                    <Button Content="Xuất báo cáo CSV" Command="{Binding ExportCsvCommand}" Padding="10,6" Background="#4F46E5" Foreground="White" BorderThickness="0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Workspace -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" />
+                <ColumnDefinition Width="1.25*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Workspace: Camera Views + 3D Conveyor & Robot -->
+            <Grid Grid.Column="0" Margin="0,0,10,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="1.05*" />
+                    <RowDefinition Height="1.1*" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Background="#1F2937" CornerRadius="8" Padding="10" Margin="0,0,6,0">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="ẢNH GỐC TỪ CAMERA" FontWeight="Bold" Foreground="#9CA3AF" Margin="0,0,0,8"/>
+                            <Border Background="#030712" CornerRadius="4">
+                                <Image Source="{Binding OriginalImage}" Stretch="Uniform"/>
+                            </Border>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="#1F2937" CornerRadius="8" Padding="10" Margin="6,0,0,0">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="KẾT QUẢ PHÂN TÍCH LỖI &amp; TÂM VẬT" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                            <Border Background="#030712" CornerRadius="4">
+                                <Image Source="{Binding ProcessedImage}" Stretch="Uniform"/>
+                            </Border>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+
+                <Border Grid.Row="1" Background="#1F2937" CornerRadius="8" Padding="6">
+                    <views:RobotConveyor3DControl x:Name="RobotSim3D"/>
+                </Border>
+            </Grid>
+
+            <!-- Right Operator Control & Stats Panel -->
+            <Border Grid.Column="1" Background="#1F2937" CornerRadius="8" Padding="14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- 1. Recipe Selection -->
+                        <TextBlock Text="1. KỊCH BẢN KIỂM TRA (RECIPE)" FontWeight="Bold" Foreground="#9CA3AF" Margin="0,0,0,6"/>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox Grid.Column="0" ItemsSource="{Binding Recipes}" SelectedItem="{Binding SelectedRecipe}" Margin="0,0,6,0"/>
+                            <Button Grid.Column="1" Content="Lưu" Command="{Binding SaveRecipeCommand}" Padding="12,4" Background="#0284C7" Foreground="White" BorderThickness="0"/>
+                        </Grid>
+
+                        <!-- 2. Inspection Result -->
+                        <TextBlock Text="2. KẾT QUẢ &amp; TỌA ĐỘ ROBOT" FontWeight="Bold" Foreground="#9CA3AF" Margin="0,0,0,6"/>
+                        <Border Background="#111827" CornerRadius="6" Padding="12" Margin="0,0,0,12">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding LastResultStatus}" FontSize="24" FontWeight="Bold" Foreground="#34D399"/>
+                                        <TextBlock Text="{Binding CurrentFileName}" FontSize="12" Foreground="#9CA3AF" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                        <TextBlock Text="{Binding LastCycleTimeMs, StringFormat='Tốc độ: {0:F1} ms'}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding LastDefectCount, StringFormat='Số lỗi: {0}'}" Foreground="#F87171"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="{Binding LastPoseText}" FontSize="12" Foreground="#A7F3D0" Margin="0,6,0,0"/>
+                                <TextBlock Text="{Binding PlcStatusText}" FontSize="11" Foreground="#9CA3AF" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 3. Shift Statistics -->
+                        <DockPanel LastChildFill="False" Margin="0,0,0,6">
+                            <TextBlock DockPanel.Dock="Left" Text="3. THỐNG KÊ CA LÀM VIỆC" FontWeight="Bold" Foreground="#9CA3AF" VerticalAlignment="Center"/>
+                            <Button DockPanel.Dock="Right" Content="Đặt lại" Command="{Binding ResetStatsCommand}" Padding="10,3" Background="#374151" Foreground="White" BorderThickness="0"/>
+                        </DockPanel>
+                        <UniformGrid Columns="2" Margin="0,0,0,12">
+                            <Border Background="#111827" CornerRadius="6" Padding="8" Margin="0,0,4,4">
+                                <StackPanel>
+                                    <TextBlock Text="TỔNG SỐ" FontSize="11" Foreground="#9CA3AF"/>
+                                    <TextBlock Text="{Binding TotalCount}" FontSize="18" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#111827" CornerRadius="6" Padding="8" Margin="4,0,0,4">
+                                <StackPanel>
+                                    <TextBlock Text="TỶ LỆ ĐẠT" FontSize="11" Foreground="#9CA3AF"/>
+                                    <TextBlock Text="{Binding YieldRate, StringFormat='{}{0:F1}%'}" FontSize="18" FontWeight="Bold" Foreground="#38BDF8"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#111827" CornerRadius="6" Padding="8" Margin="0,4,4,0">
+                                <StackPanel>
+                                    <TextBlock Text="ĐẠT (OK)" FontSize="11" Foreground="#9CA3AF"/>
+                                    <TextBlock Text="{Binding OkCount}" FontSize="18" FontWeight="Bold" Foreground="#34D399"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#111827" CornerRadius="6" Padding="8" Margin="4,4,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="LỖI (NG)" FontSize="11" Foreground="#9CA3AF"/>
+                                    <TextBlock Text="{Binding NgCount}" FontSize="18" FontWeight="Bold" Foreground="#F87171"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <!-- 4. Quick Settings -->
+                        <TextBlock Text="4. CÀI ĐẶT NHANH" FontWeight="Bold" Foreground="#9CA3AF" Margin="0,0,0,6"/>
+
+                        <TextBlock Text="Chế độ phát hiện lỗi" FontSize="12"/>
+                        <ComboBox ItemsSource="{Binding InspectionModes}"
+                                  DisplayMemberPath="Label"
+                                  SelectedValuePath="Value"
+                                  SelectedValue="{Binding SelectedInspectionMode}"
+                                  Margin="0,2,0,8"/>
+
+                        <TextBlock Text="{Binding FixedThreshold, StringFormat='Độ nhạy ngưỡng sáng: {0} (0-255)'}" FontSize="12"/>
+                        <Slider Minimum="10" Maximum="245" Value="{Binding FixedThreshold}" Margin="0,2,0,8"/>
+
+                        <TextBlock Text="{Binding MinDefectArea, StringFormat='Kích thước lỗi nhỏ nhất: {0} px'}" FontSize="12"/>
+                        <Slider Minimum="20" Maximum="5000" Value="{Binding MinDefectArea}" Margin="0,2,0,8"/>
+
+                        <!-- Collapsible Advanced Engineering Settings -->
+                        <Expander Header="Cài đặt kỹ thuật (Nâng cao)" Foreground="#9CA3AF" FontWeight="SemiBold" Margin="0,2,0,12">
+                            <StackPanel Margin="0,8,0,0">
+                                <TextBlock Text="Phương pháp tách ngưỡng" FontSize="12"/>
+                                <ComboBox ItemsSource="{Binding ThresholdModes}"
+                                          DisplayMemberPath="Label"
+                                          SelectedValuePath="Value"
+                                          SelectedValue="{Binding SelectedThresholdMode}"
+                                          Margin="0,2,0,8"/>
+
+                                <TextBlock Text="{Binding BlurKernel, StringFormat='Làm mịn lọc nhiễu (Blur): {0}'}" FontSize="12"/>
+                                <Slider Minimum="1" Maximum="15" TickFrequency="2" IsSnapToTickEnabled="True" Value="{Binding BlurKernel}" Margin="0,2,0,6"/>
+
+                                <TextBlock Text="{Binding MorphKernel, StringFormat='Lọc đốm nhiễu (Morphology): {0}'}" FontSize="12"/>
+                                <Slider Minimum="1" Maximum="11" TickFrequency="2" IsSnapToTickEnabled="True" Value="{Binding MorphKernel}" Margin="0,2,0,6"/>
+
+                                <TextBlock Text="{Binding MmPerPixel, StringFormat='Tỷ lệ quy đổi (mm/pixel): {0:F3}'}" FontSize="12"/>
+                                <Slider Minimum="0.01" Maximum="0.50" SmallChange="0.01" Value="{Binding MmPerPixel}" Margin="0,2,0,6"/>
+
+                                <TextBlock Text="{Binding IntervalMs, StringFormat='Nhịp chạy băng chuyền (ms): {0}'}" FontSize="12"/>
+                                <Slider Minimum="400" Maximum="3000" Value="{Binding IntervalMs}" Margin="0,2,0,8"/>
+
+                                <CheckBox Content="Cân bằng ánh sáng tự động (CLAHE)" IsChecked="{Binding UseClahe}" Foreground="#E5E7EB" Margin="0,2"/>
+                                <CheckBox Content="Bắt lỗi tối trên nền sáng" IsChecked="{Binding InvertBinary}" Foreground="#E5E7EB" Margin="0,2"/>
+                                <CheckBox Content="Giới hạn vùng kiểm tra trung tâm (ROI)" IsChecked="{Binding EnableRoi}" Foreground="#E5E7EB" Margin="0,2"/>
+                                <CheckBox Content="Khử méo ống kính (.npz Calibration)" IsChecked="{Binding UseCalibration}" Foreground="#E5E7EB" Margin="0,2"/>
+                                <CheckBox Content="Gửi tọa độ qua TCP sang PLC/Robot" IsChecked="{Binding EnablePlcTcp}" Foreground="#E5E7EB" Margin="0,2"/>
+                            </StackPanel>
+                        </Expander>
+
+                        <!-- 5. Recent Logs -->
+                        <TextBlock Text="5. LỊCH SỬ KIỂM TRA GẦN NHẤT" FontWeight="Bold" Foreground="#9CA3AF" Margin="0,0,0,6"/>
+                        <ItemsControl ItemsSource="{Binding RecentLogs}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#111827" CornerRadius="4" Padding="6,4" Margin="0,0,0,4">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding Status}" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,8,0"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding ImageName}" TextTrimming="CharacterEllipsis" Foreground="#D1D5DB"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding CycleTimeMs, StringFormat='{}{0:F1}ms'}" Foreground="#9CA3AF" Margin="6,0,0,0"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Footer -->
+        <DockPanel Grid.Row="2" Margin="0,8,0,0" LastChildFill="False">
+            <TextBlock DockPanel.Dock="Left" Text="IVIS | Trạm Kiểm Tra Thị Giác Máy Công Nghiệp (.NET 10 + OpenCV)" FontSize="11" Foreground="#6B7280"/>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding StatusMessage}" FontSize="11" Foreground="#9CA3AF"/>
+        </DockPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+
+# Data & Logs
+*.db
+*.log
+data/ng_images/
